@@ -18,21 +18,34 @@ Renamed from `eda-cad-pdk-ihp` on 2026-12-27 (GitHub keeps the old URL as a redi
 
 ## Consumers
 
-- `eda-cad-builder-rust` (**consumer today**): git submodule at `vendor/external/pdk-ihp`
-  (repo root = this repo); `tools/verify.sh` gate G6 checks the 11 hashes against
-  `expected.json`; `tools/audit-offline.sh` checks the gitlink pin.
-- `eda-cad-builder`: not a consumer yet (no IHP flow). When one appears, add the same
-  submodule + relative URL, record the pin in `vendor/EXTERNAL.txt`, and wire the consumer
-  `builder/<name>.sh` to read only `vendor/external/pdk-ihp` (never the network).
+Both `eda-cad-builder-*` cores pin this repo as a git submodule at `vendor/external/pdk-ihp`
+(relative URL `../eda-cad-builder-pdk-ihp`). The contract is `eda-cad-builder`'s
+`docs/external-repos.md` §0b (normative); this table is the live pin record.
 
-## Update procedure (all consumers move together)
+| Consumer | Pin | What it reads | Gate |
+|---|---|---|---|
+| `eda-cad-builder` | `ee93cb1` *(bumps to the commit of this README edit — see below)* | repo root | **integrity only**: `tools/ihp-integrity.sh` (pdk.sha256 11/11, `expected.json` `files`, 11 rows) as two verify gates + audit pin check. No IHP flow yet. |
+| `eda-cad-builder-rust` | `a85b00b` | `pdk/`, `samples/first-chip/` | G6 (hash pins from its vendored `expected.json` `processes.ihp.inputs`) |
+
+The two pins differ by README/LICENSE only (`a85b00b` → `ee93cb1` → this commit); `pdk/`,
+`samples/` and `pdk.sha256` are byte-identical, which the family rule allows.
+
+## Update procedure (data changes move every consumer together)
 
 1. Change this repo in a single commit (regenerate `pdk/` + `pdk.sha256`, keep
    `samples/first-chip/expected.json` in sync) and push.
 2. In **every** consumer: `git submodule update --init vendor/external/pdk-ihp`,
-   `git add vendor/external/pdk-ihp`, commit (eda-cad-builder also edits `EXTERNAL.txt`).
+   `git add vendor/external/pdk-ihp`, commit (eda-cad-builder also edits `vendor/EXTERNAL.txt`).
 3. Run each consumer's audit (`tools/audit-offline.sh`) and, in eda-cad-builder-rust,
-   `tools/verify.sh` G6.
+   `tools/verify.sh` G6; in eda-cad-builder, `tools/ihp-integrity.sh`.
+
+README/LICENSE-only commits here do **not** require every consumer to re-pin: pins must match in
+consumed data content, not in commit id (family rule 3, relaxed 2026-12-27). Record the pins above.
+
+Note on `samples/first-chip/expected.json`: it is RustEDA's whole first-chip file and also lists
+`sky130.design.json`, which ships with the sibling repo `eda-cad-builder-pdk-sky130`
+(`rusteda-e7a6777d/samples/first-chip/`, same hash). eda-cad-builder's integrity gate treats that
+one entry as a checked exemption (sibling must pin the same hash).
 
 Never commit from inside `vendor/external/pdk-ihp/` (detached HEAD; the remote may point at a
 local sibling) — edit this repo directly, push from here, then bump the consumers' gitlinks.
