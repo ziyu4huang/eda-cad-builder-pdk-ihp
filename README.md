@@ -42,3 +42,9 @@ Offline machines carry it as a `git bundle` / tar and run `git submodule update 
 
 `tools/make-ihp-fixture.sh` in `eda-cad-builder-rust` regenerates `pdk/` from the
 upstream PDK; copy the result + updated `pdk.sha256` here and re-pin.
+
+## License
+
+The PDK data in `pdk/` is IHP-Open-PDK, © IHP GmbH — **Apache-2.0** (inherited from upstream,
+unmodified); the full text is [LICENSE](LICENSE). `samples/first-chip/` is copied verbatim
+from the RustEDA examples (same license). This repo claims no separate license.
