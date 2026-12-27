@@ -1,8 +1,11 @@
-# eda-cad-pdk-ihp — shared IHP SG13G2 fixture + first-chip sample
+# eda-cad-builder-pdk-ihp — shared IHP SG13G2 fixture + first-chip sample
 
 Shared data repo consumed by **both** `eda-cad-builder` and `eda-cad-builder-rust`
 (same split rule as eda-cad-builder's docs/external-repos.md §1: PDK data lives
-out of the core repos, pinned by commit).
+out of the core repos, pinned by commit; naming follows `eda-cad-builder-<kind>-<name>`
+like `eda-cad-builder-pdk-sky130`, `eda-cad-builder-klayout`).
+
+Renamed from `eda-cad-pdk-ihp` on 2026-12-27 (GitHub keeps the old URL as a redirect).
 
 ## Layout
 
@@ -13,9 +16,9 @@ out of the core repos, pinned by commit).
 
 ## Consumers
 
-- `eda-cad-builder-rust`: git submodule at `vendor/pdk/ihp` (repo root = this repo);
+- `eda-cad-builder-rust`: git submodule at `vendor/external/pdk-ihp` (repo root = this repo);
   `tools/verify.sh` gate G6 checks the 11 hashes against `expected.json`.
-- `eda-cad-builder`: can add as `vendor/external/pdk-ihp` the same way.
+- `eda-cad-builder`: can add it the same way.
 
 ## Regenerate (networked machine)
 
